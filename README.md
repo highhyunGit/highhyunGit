@@ -39,18 +39,20 @@
 
 - 리눅스 공격 기법을 시나리오마다 새로 띄운 네트워크 없는 컨테이너에서 **실제로 실행**하고, strace로 프로세스 실행(Sysmon for Linux 형식)과 파일·연결·권한 변경(auditd 형식)을 기록
 - Sigma 룰 26개(프로세스 14, auditd 11, 상관 1, ATT&CK v20.2), 직접 만든 Sigma 평가기(상관 룰 포함)로 채점, pySigma로 Splunk·Elastic 변환
-- strace 근사치를 믿지 않고 **실제 auditd**(GitHub Actions 러너)로 전 시나리오를 다시 기록해 같은 룰로 비교: 차이(pkill→pgrep 링크, seccomp가 막은 mount는 auditd에 안 남음)를 찾아 룰에 반영해 판정 일치 358/364 → **548/548**
-- 변환된 Elastic 쿼리를 **실제 Elasticsearch**에서 실행해 26/26 룰이 평가기와 같은 결과인지 CI가 매번 확인
+- strace 근사치를 믿지 않고 **실제 auditd**(GitHub Actions 러너)로 전 시나리오를 다시 기록해 같은 룰로 비교: 차이(pkill→pgrep 링크, seccomp가 막은 mount는 auditd에 안 남음)를 찾아 룰에 반영해 판정 일치 358/364 → **700/700**
+- 변환된 Elastic 쿼리를 **실제 Elasticsearch**에서 실행해 26/26 룰이 평가기와 같은 결과인지 CI가 매번 확인. 이 검사로 대소문자 무시 필드에서 정규식 `\S`가 뒤집히는 문제를 찾아 고침
+- 같은 실제 auditd 기록을 **Wazuh 기본 룰**에 넣어 비교: 기본 룰은 공격·정상 모두에 level 3 기록성 경보만 냄(level 7 이상 0)
+- 사람이 쓴 공개 세트 **Atomic Red Team** 리눅스 테스트 59개로도 측정(25/59, 못 잡은 34개를 정찰·재현 불가·실제 미탐 8개로 분류)
 - 기법마다 **우회 변형**을 넣어 못 잡는 것도 기록하고, **룰을 보지 않고 쓴 홀드아웃**으로 일반화 수치를 측정. 룰을 바꾼 뒤에는 홀드아웃을 새로 만듦
 
-| 측정 (룰을 고정한 뒤 보지 않고 쓴 5차 홀드아웃) | 결과 |
+| 측정 (룰을 고정한 뒤 보지 않고 쓴 6차 홀드아웃) | 결과 |
 |---|---|
-| 공격 변형 탐지 | **46/48** (프로세스 룰만 41, 실제 auditd 46) |
-| 정상 명령 오탐 | **5/40** |
+| 공격 변형 탐지 | **42/48** (프로세스 룰만 39, 실제 auditd 42) |
+| 정상 명령 오탐 | **5/40** (모두 공격과 동작이 같은 경계 사례) |
 
-오탐은 대부분 백업 cron 등록·CI 키 등록처럼 공격과 동작이 같은 정상 작업이고, 고쳐야 할 오탐(읽기만 하는 `ls /etc/cron.d`)도 그대로 적었다. 룰을 고칠 때마다 홀드아웃을 새로 만들어 5차까지 있다. CI가 푸시마다 548개 시나리오를 다시 실행·채점한다.
+오탐은 대부분 백업 cron 등록·CI 키 등록처럼 공격과 동작이 같은 정상 작업이고, 놓친 6건도 이유와 함께 그대로 적었다. 룰을 고칠 때마다 홀드아웃을 새로 만들어 6차까지 있다. CI가 푸시마다 700개 시나리오를 다시 실행·채점한다.
 
-`Python` `Sigma` `pySigma` `MITRE ATT&CK` `auditd` `strace` `Elasticsearch` `ES|QL` `Docker` `GitHub Actions`
+`Python` `Sigma` `pySigma` `MITRE ATT&CK` `auditd` `strace` `Elasticsearch` `ES|QL` `Wazuh` `Atomic Red Team` `Docker` `GitHub Actions`
 
 ## 일하는 방식
 
