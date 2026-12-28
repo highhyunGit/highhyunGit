@@ -35,6 +35,21 @@
 
 `Python` `LangGraph` `MCP` `FastAPI` `pandera` `React` `Docker`
 
+### [detection-lab](https://github.com/highhyunGit/detection-lab) — 공격 재현 → Sigma 룰 → 탐지·오탐 자동 채점
+
+- 리눅스 공격 기법을 네트워크 없는 일회용 컨테이너에서 **실제로 실행**하고, strace로 프로세스 트리를 복원해 Sysmon for Linux 형식 이벤트로 기록
+- Sigma 룰 13개(ATT&CK v20.2), 직접 만든 Sigma 평가기로 채점, pySigma로 Splunk·Elastic 변환
+- 기법마다 **우회 변형**을 넣어 못 잡는 것도 기록하고, **룰을 보지 않고 쓴 홀드아웃**으로 일반화 수치를 따로 측정
+
+| 측정 | 결과 |
+|---|---|
+| 홀드아웃 공격 변형 탐지 | 39/48 — 놓친 9건은 대부분 프로세스 기록에 남지 않는 방식(파이썬 직접 파일 열기 등) |
+| 홀드아웃 정상 명령 오탐 | 4/40 — 백업 cron 등록처럼 공격과 명령이 같은 경우. 맥락(변경 승인·실행 주체)이 필요 |
+| 회귀 기준(main) 세트 | 탐지 43/43, 오탐 0/32, 우회 12/12 예상대로 미탐 |
+| CI | GitHub 서버에서 컨테이너를 새로 띄워 재기록·채점, 로컬과 동일 |
+
+`Python` `Sigma` `pySigma` `MITRE ATT&CK` `strace` `Docker` `GitHub Actions`
+
 ## 일하는 방식
 
 - 보안 테스트는 본인 소유 로컬 Docker 환경에서 가상 데이터로만 합니다.
