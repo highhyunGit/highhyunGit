@@ -69,6 +69,23 @@
 
 `Wazuh` `Suricata` `ModSecurity` `Sigma` `auditd` `MITRE ATT&CK` `Elasticsearch` `Splunk` `Docker` `GitHub Actions`
 
+## 접근통제 · 승인 기반 업무 자동화
+
+### [AX WorkHub](https://github.com/highhyunGit/ax-workhub) — 승인 기반 업무 자동화 에이전트
+
+- 규칙으로 정해지는 라우팅·분류·검증은 LLM을 부르지 않고, 애매한 입력만 LLM으로 보냄
+- Notion·Drive 쓰기는 요청자와 승인자를 분리하고, 승인자가 내용 해시를 확인한 뒤 **1회만** 실행. 재사용 요청은 409로 거부
+- 쓰기 도구는 AI Sentinel 보안 승인까지 받아야 실행. Sentinel이 응답하지 않으면 실행하지 않음(fail closed)
+
+| 측정 | 결과 |
+|---|---|
+| AI Sentinel 연동 E2E | **21/21** (인젝션 차단·PII 마스킹·이중 승인) |
+| CSV·Excel 검증 홀드아웃 | **19/21** 일치 |
+| 실제 LLM 라우팅 | 5/5, 개인정보 원문이 응답·이력에 남지 않음 |
+| 테스트 | 231 passed |
+
+`Python` `LangGraph` `MCP` `FastAPI` `pandera` `PostgreSQL` `Docker`
+
 ## 일하는 방식
 
 - 기준 문서와 실제 코드·설정·로그를 대조해 판정하고, 근거 위치를 함께 남깁니다.
